@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>侧幕弯叠台 · 0.35 五处与 0.31 九处</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      color: #1f2937;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(1200px 520px at 80% -10%, rgba(245, 158, 11, 0.16), transparent 60%),
+        radial-gradient(900px 480px at -10% 0%, rgba(20, 184, 166, 0.13), transparent 55%),
+        #f4efe4;
+      line-height: 1.55;
+    }
+    .page-header { max-width: 1480px; margin: 0 auto; padding: 34px 28px 16px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+    .lede { max-width: 980px; margin: 0; color: #4b5563; font-size: 16px; line-height: 1.85; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .chip {
+      background: rgba(255, 253, 248, 0.94);
+      border: 1px solid #e5d9c3;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 650;
+      box-shadow: 0 8px 24px rgba(80, 60, 20, 0.07);
+    }
+    .chip strong { font-variant-numeric: tabular-nums; }
+    .layout {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 8px 28px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      gap: 22px;
+      align-items: start;
+    }
+    .card {
+      background: rgba(255, 253, 248, 0.97);
+      border: 1px solid #e7dcc6;
+      border-radius: 22px;
+      box-shadow: 0 18px 50px rgba(80, 60, 20, 0.10);
+    }
+    .stage-card { padding: 18px; min-width: 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-bottom: 14px; }
+    .toolbar-title {
+      width: 100%;
+      margin: 0 0 2px;
+      font-size: 13px;
+      font-weight: 850;
+      color: #6b7280;
+      letter-spacing: 0.08em;
+    }
+    .control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f8f3e8;
+      border: 1px solid #e2d6bd;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .control:hover { transform: translateY(-1px); border-color: #d1b98a; }
+    .control input { width: 15px; height: 15px; margin: 0; accent-color: #b45309; }
+    .dot { display: inline-block; width: 11px; height: 11px; flex: 0 0 auto; }
+    .dot-coarse { background: #f59e0b; border: 2px solid #451a03; border-radius: 50%; }
+    .dot-fine { background: #14b8a6; border: 2px solid #0f3d3a; border-radius: 2px; transform: rotate(45deg); }
+    .dot-source { background: #94a3b8; border: 1px solid #475569; border-radius: 2px; }
+    .stage-frame {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff8ec;
+      border: 1px solid #eee2cc;
+    }
+    .static-stage,
+    #stage-svg-host svg { display: block; width: 100%; height: auto; }
+    #stage-svg-host .db-marker { cursor: crosshair; }
+    #stage-svg-host svg.hide-quad .db-quad { display: none; }
+    #stage-svg-host svg.hide-labels .db-label { display: none !important; }
+    .stage-error { margin: 0; padding: 28px; color: #991b1b; font-weight: 700; }
+    .verify-line {
+      margin: 12px 2px 0;
+      padding: 10px 14px;
+      border-radius: 13px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .verify-line.ok { background: #ecfdf5; color: #166534; border: 1px solid #a7f3d0; }
+    .verify-line.warn { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    details.flat-details { margin-top: 14px; }
+    .flat-details summary {
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 850;
+      color: #374151;
+      padding: 4px 0;
+    }
+    .flat-grid { display: grid; gap: 12px; margin-top: 10px; }
+    .flat-block h3 { margin: 0 0 6px; font-size: 13px; color: #374151; }
+    .flat-code {
+      display: block;
+      margin: 0;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: #1f2937;
+      color: #fef3c7;
+      font: 12px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .side-panel { display: grid; gap: 18px; min-width: 0; }
+    .panel { padding: 18px; }
+    .panel h2 { margin: 0 0 12px; font-size: 17px; letter-spacing: -0.01em; }
+    .count-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .count-card { border-radius: 16px; padding: 13px; border: 1px solid; }
+    .count-card.coarse { background: #fff7ed; border-color: #fdba74; }
+    .count-card.fine { background: #f0fdfa; border-color: #5eead4; }
+    .count-card .name { font-size: 13px; font-weight: 850; }
+    .count-card.coarse .name { color: #9a3412; }
+    .count-card.fine .name { color: #115e59; }
+    .count-card .big { margin: 3px 0; font-size: 27px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .count-card .small { font-size: 12px; color: #4b5563; }
+    .table-wrap { overflow-x: auto; }
+    table.ledger { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .ledger th {
+      padding: 6px 6px;
+      text-align: left;
+      color: #6b7280;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #eadfcc;
+    }
+    .ledger td { padding: 7px 6px; border-bottom: 1px solid #f1e8d6; vertical-align: top; }
+    .ledger tr:last-child td { border-bottom: 0; }
+    .cell-index { width: 28px; color: #9ca3af; font-weight: 800; }
+    .num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+    .tag-shared { background: #e5e7eb; color: #111827; }
+    .tag-coarse-only { background: #ffedd5; color: #9a3412; }
+    .tag-fine-only { background: #ccfbf1; color: #115e59; }
+    .invariant-list { margin: 0; display: grid; gap: 10px; }
+    .invariant-list dt { font-size: 12px; color: #6b7280; }
+    .invariant-list dd { margin: 2px 0 0; font-size: 13px; font-weight: 750; overflow-wrap: anywhere; }
+    .note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.75; color: #4b5563; }
+    .page-footer {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 0 28px 34px;
+      color: #8a7f6d;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    code.inline-code {
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: #f1eadb;
+      color: #7c2d12;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .side-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .side-panel .invariant-panel { grid-column: 1 / -1; }
+    }
+    @media (max-width: 720px) {
+      .page-header, .layout, .page-footer { padding-left: 14px; padding-right: 14px; }
+      .page-header { padding-top: 24px; }
+      .stage-card, .panel { padding: 14px; border-radius: 18px; }
+      .side-panel { grid-template-columns: minmax(0, 1fr); }
+      .count-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <p class="eyebrow">drape-bend-lab · side drape bend</p>
+    <h1>侧幕弯点列叠台</h1>
+    <p class="lede">
+      同一条侧幕弯从横 <strong>2</strong>、竖 <strong>10</strong> 收向横 <strong>20</strong>、竖 <strong>8</strong>，
+      前控制点为 <code class="inline-code">(6, 2)</code>，后控制点为 <code class="inline-code">(14, 18)</code>。
+      台上同时叠加误差 <strong>0.35</strong> 的五处落点与误差 <strong>0.31</strong> 的九处落点；
+      终点竖保持 <code class="inline-code">8.000000000000004</code>，独属于 0.35 的
+      <code class="inline-code">16.801420896391537, 13.330965172680772</code> 只停在松档层。
+    </p>
+    <div class="chips" aria-label="关键规模">
+      <span class="chip">源弯参数 <strong>2,10 → 20,8</strong></span>
+      <span class="chip">0.35 <strong>10 个数 / 5 处</strong></span>
+      <span class="chip">0.31 <strong>18 个数 / 9 处</strong></span>
+      <span class="chip">两档共有 <strong>3 处</strong></span>
+      <span class="chip">终点尾差 <strong>3.552713678800501e-15</strong></span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card stage-card" aria-labelledby="stage-heading">
+      <h2 id="stage-heading" class="toolbar-title">舞台叠图（琥珀 = 0.35，青绿 = 0.31）</h2>
+      <div class="toolbar" role="group" aria-label="图层开关">
+        <label class="control"><input id="toggle-coarse" type="checkbox" checked><span class="dot dot-coarse"></span>0.35 五处</label>
+        <label class="control"><input id="toggle-fine" type="checkbox" checked><span class="dot dot-fine"></span>0.31 九处</label>
+        <label class="control"><input id="toggle-source" type="checkbox" checked><span class="dot dot-source"></span>原始三次弯</label>
+        <label class="control"><input id="toggle-quad" type="checkbox" checked>二次 Q 曲线底层</label>
+        <label class="control"><input id="toggle-labels" type="checkbox" checked>坐标标注</label>
+      </div>
+
+      <div class="stage-frame">
+        <img id="static-stage" class="static-stage" src="assets/drape-stage.svg"
+          alt="侧幕弯叠台静态图：琥珀色 0.35 五处落点，青绿色 0.31 九处落点，灰色原始三次曲线，终点竖为 8.000000000000004。">
+        <div id="stage-svg-host"></div>
+      </div>
+
+      <p id="verification-line" class="verify-line" role="status">正在由 stage.js 核对点列数量与浮点尾差…</p>
+
+      <details class="flat-details" open>
+        <summary>点列原文（数字顺序与仓库 cubicToQuad 输出一致，不做舍入改写）</summary>
+        <div class="flat-grid">
+          <section class="flat-block">
+            <h3>误差 0.35 · 一共 10 个数，五处落点</h3>
+            <code id="flat-coarse" class="flat-code">2, 10, 3.867613930927693, 6.264772138144617, 9.608121571108661, 9.401013092572192, 16.801420896391537, 13.330965172680772, 20, 8.000000000000004</code>
+          </section>
+          <section class="flat-block">
+            <h3>误差 0.31 · 一共 18 个数，九处落点</h3>
+            <code id="flat-fine" class="flat-code">2, 10, 3.2498713550911913, 7.500257289817618, 5.379079161963032, 7.684985051669011, 6.672545530811178, 7.79720479207021, 9.608121571108661, 9.401013092572192, 13.119614616543233, 11.319465081590419, 14.889469782286547, 11.4015914627847, 17.875897801356047, 11.540170331073263, 20, 8.000000000000004</code>
+          </section>
+        </div>
+      </details>
+    </section>
+
+    <aside class="side-panel" aria-label="落点账本">
+      <section class="card panel">
+        <h2>三档规模与叠台</h2>
+        <div class="count-grid">
+          <div class="count-card coarse">
+            <div class="name">0.35 松档</div>
+            <div class="big">5 处</div>
+            <div class="small">10 个数；0.32 / 0.31 不再保留 16.801… 那一站</div>
+          </div>
+          <div class="count-card fine">
+            <div class="name">0.31 紧档</div>
+            <div class="big">9 处</div>
+            <div class="small">18 个数；开头新长三站，后半与 0.32 相同</div>
+          </div>
+        </div>
+        <p class="note">
+          两档在起点 <span class="num">(2, 10)</span>、中间 <span class="num">(9.608121571108661, 9.401013092572192)</span>
+          与终点 <span class="num">(20, 8.000000000000004)</span> 重合；
+          去重后台上共有 <strong>11</strong> 个不同坐标，图层仍分别保留 5 个和 9 个落点。
+        </p>
+      </section>
+
+      <section class="card panel">
+        <h2>0.35 五处落点</h2>
+        <div class="table-wrap">
+          <table class="ledger">
+            <thead><tr><th>#</th><th>横 x</th><th>竖 y</th><th>叠台归属</th></tr></thead>
+            <tbody id="table-coarse-body">
+              <tr><td class="cell-index">1</td><td class="num">2</td><td class="num">10</td><td><span class="tag tag-shared">两档共有</span></td></tr>
+              <tr><td class="cell-index">2</td><td class="num">3.867613930927693</td><td class="num">6.264772138144617</td><td><span class="tag tag-coarse-only">仅 0.35</span></td></tr>
+              <tr><td class="cell-index">3</td><td class="num">9.608121571108661</td><td class="num">9.401013092572192</td><td><span class="tag tag-shared">两档共有</span></td></tr>
+              <tr><td class="cell-index">4</td><td class="num">16.801420896391537</td><td class="num">13.330965172680772</td><td><span class="tag tag-coarse-only">仅 0.35 · 停</span></td></tr>
+              <tr><td class="cell-index">5</td><td class="num">20</td><td class="num">8.000000000000004</td><td><span class="tag tag-shared">两档共有</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card panel">
+        <h2>0.31 九处落点</h2>
+        <div class="table-wrap">
+          <table class="ledger">
+            <thead><tr><th>#</th><th>横 x</th><th>竖 y</th><th>叠台归属</th></tr></thead>
+            <tbody id="table-fine-body">
+              <tr><td class="cell-index">1</td><td class="num">2</td><td class="num">10</td><td><span class="tag tag-shared">两档共有</span></td></tr>
+              <tr><td class="cell-index">2</td><td class="num">3.2498713550911913</td><td class="num">7.500257289817618</td><td><span class="tag tag-fine-only">仅 0.31</span></td></tr>
+              <tr><td class="cell-index">3</td><td class="num">5.379079161963032</td><td class="num">7.684985051669011</td><td><span class="tag tag-fine-only">仅 0.31</span></td></tr>
+              <tr><td class="cell-index">4</td><td class="num">6.672545530811178</td><td class="num">7.79720479207021</td><td><span class="tag tag-fine-only">仅 0.31</span></td></tr>
+              <tr><td class="cell-index">5</td><td class="num">9.608121571108661</td><td class="num">9.401013092572192</td><td><span class="tag tag-shared">两档共有</span></td></tr>
+              <tr><td class="cell-index">6</td><td class="num">13.119614616543233</td><td class="num">11.319465081590419</td><td><span class="tag tag-fine-only">仅 0.31</span></td></tr>
+              <tr><td class="cell-index">7</td><td class="num">14.889469782286547</td><td class="num">11.4015914627847</td><td><span class="tag tag-fine-only">仅 0.31</span></td></tr>
+              <tr><td class="cell-index">8</td><td class="num">17.875897801356047</td><td class="num">11.540170331073263</td><td><span class="tag tag-fine-only">仅 0.31</span></td></tr>
+              <tr><td class="cell-index">9</td><td class="num">20</td><td class="num">8.000000000000004</td><td><span class="tag tag-shared">两档共有</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card panel invariant-panel">
+        <h2>不能抹平的尾差</h2>
+        <dl class="invariant-list">
+          <div>
+            <dt>终点目标竖</dt>
+            <dd class="num">8</dd>
+          </div>
+          <div>
+            <dt>点列末尾实际竖值（0.35 与 0.31 相同）</dt>
+            <dd class="num">8.000000000000004</dd>
+          </div>
+          <div>
+            <dt>多出的一截</dt>
+            <dd class="num">3.552713678800501e-15</dd>
+          </div>
+          <div>
+            <dt>0.35 独有、且不出现在 0.31 的站</dt>
+            <dd class="num">16.801420896391537, 13.330965172680772</dd>
+          </div>
+        </dl>
+        <p class="note">
+          页面坐标按原始数值做等比映射；尾差在屏幕上小于一个像素，因此用绿色目标线、
+          终点标注和账本数值共同保留，而不是把末尾改写成 <span class="num">8</span>。
+        </p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="page-footer">
+    数据由 <code class="inline-code">index.js</code> 的 <code class="inline-code">cubicToQuad(2,10,6,2,14,18,20,8,errorBound)</code>
+    生成；<code class="inline-code">node scripts/build-stage.js</code> 可确定性重建
+    <code class="inline-code">assets/drape-stage-data.js</code>、
+    <code class="inline-code">assets/drape-stage.json</code> 和
+    <code class="inline-code">assets/drape-stage.svg</code>。页面无网络依赖。
+  </footer>
+
+  <script src="stage-model.js"></script>
+  <script src="assets/drape-stage-data.js"></script>
+  <script src="stage.js"></script>
+</body>
+</html>

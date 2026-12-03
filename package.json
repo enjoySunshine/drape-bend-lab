@@ -9,7 +9,8 @@
   ],
   "license": "MIT",
   "scripts": {
-    "test": "mocha"
+    "test": "mocha",
+    "stage:build": "node scripts/build-stage.js"
   },
   "files": [
     "index.js",
